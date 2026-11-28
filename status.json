@@ -1,0 +1,16 @@
+{
+  "camera_active": true,
+  "face_detected": false,
+  "status": "NO FACE",
+  "emergency": false,
+  "reason": "Face not visible",
+  "ear": 0.0,
+  "mouth_ratio": 0.0,
+  "head_down_ratio": 0.0,
+  "eyes_closed_seconds": 0.0,
+  "head_down_seconds": 0.0,
+  "yawn_seconds": 0.0,
+  "total_alerts": 0,
+  "last_alert_time": "",
+  "updated_at": "2026-11-28 13:19:26"
+}

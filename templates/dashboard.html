@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Drowsiness Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #080d19;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            display: grid;
+            place-items: center;
+            font-size: 27px;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .connection {
+            background: #111c2e;
+            border: 1px solid #26364e;
+            padding: 12px 18px;
+            border-radius: 30px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .dot.online {
+            background: #22c55e;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #142746, #102039);
+            border: 1px solid #263f62;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #a9bad0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: #123d2b;
+            color: #4ade80;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-badge.warning {
+            background: #422d12;
+            color: #fbbf24;
+        }
+
+        .status-badge.critical {
+            background: #451a1a;
+            color: #f87171;
+        }
+
+        .status-badge.emergency {
+            background: #7f1d1d;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: 0.5; }
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 28px 0 15px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: #111827;
+            border: 1px solid #253247;
+            border-radius: 18px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #3b82f6;
+        }
+
+        .card-label {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .card-value {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 15px 0 8px;
+        }
+
+        .card-note {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .panel {
+            background: #111827;
+            border: 1px solid #253247;
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        .panel h3 {
+            margin-bottom: 22px;
+            font-size: 17px;
+        }
+
+        .metric {
+            margin-bottom: 22px;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .bar {
+            height: 8px;
+            background: #263247;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            border-radius: 20px;
+            transition: width 0.4s;
+        }
+
+        .camera-box {
+            background: #080d19;
+            border: 1px dashed #34445d;
+            border-radius: 15px;
+            min-height: 180px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        .camera-icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .start-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .stop-btn {
+            background: #263247;
+            color: #cbd5e1;
+        }
+
+        .alert-box {
+            margin-top: 20px;
+            background: #0b1423;
+            border: 1px solid #263247;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .alert-title {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .alert-message {
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div class="brand">
+            <div class="logo">🚗</div>
+            <div>
+                <h1>AI Drowsiness Detection</h1>
+                <p class="subtitle">Real-Time Driver Safety Monitoring System</p>
+            </div>
+        </div>
+
+        <div class="connection">
+            <span class="dot" id="connectionDot"></span>
+            <span id="connectionText">Connecting...</span>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h2>Driver Monitoring Dashboard</h2>
+        <p>
+            AI-powered monitoring of eye closure, head position,
+            and yawning to help identify signs of driver fatigue.
+        </p>
+
+        <div class="status-badge" id="statusBadge">
+            SAFE
+        </div>
+    </section>
+
+    <h2 class="section-title">Monitoring Overview</h2>
+
+    <div class="cards">
+        <div class="card">
+            <div class="card-label">Eye Closure</div>
+            <div class="card-value" id="eyeValue">0.00</div>
+            <div class="card-note">Eye Aspect Ratio (EAR)</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Head Position</div>
+            <div class="card-value" id="headValue">0.00</div>
+            <div class="card-note">Head-down measurement</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Yawning</div>
+            <div class="card-value" id="yawnValue">0.00</div>
+            <div class="card-note">Mouth ratio</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Alert Count</div>
+            <div class="card-value" id="alertValue">0</div>
+            <div class="card-note">Detected alerts</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+
+        <section class="panel">
+            <h3>Live Detection Metrics</h3>
+
+            <div class="metric">
+                <div class="metric-header">
+                    <span>Eye Closure</span>
+                    <span id="eyePercent">0%</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" id="eyeBar"></div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-header">
+                    <span>Head-down Detection</span>
+                    <span id="headPercent">0%</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" id="headBar"></div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-header">
+                    <span>Yawning Detection</span>
+                    <span id="yawnPercent">0%</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" id="yawnBar"></div>
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">LATEST ALERT</div>
+                <div class="alert-message" id="lastAlert">
+                    No alerts detected
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3>Camera & Monitoring</h3>
+
+            <div class="camera-box">
+                <div>
+                    <div class="camera-icon">📷</div>
+                    <div id="cameraText">Camera status will appear here</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="start-btn" onclick="startMonitoring()">
+                    ▶ Start Monitoring
+                </button>
+
+                <button class="stop-btn" onclick="stopMonitoring()">
+                    ■ Stop Monitoring
+                </button>
+            </div>
+
+            <div class="alert-box">
+                <div class="alert-title">LAST UPDATED</div>
+                <div class="alert-message" id="updatedAt">Waiting for data...</div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        AI & ML Driver Drowsiness Detection Project
+        <br><br>
+        Academic prototype — not a certified driving safety device.
+    </footer>
+
+</div>
+
+<script>
+    function getNumber(data, keys) {
+        for (const key of keys) {
+            if (data[key] !== undefined && data[key] !== null) {
+                const value = Number(data[key]);
+                if (Number.isFinite(value)) return value;
+            }
+        }
+        return 0;
+    }
+
+    function setBar(id, value, maxValue) {
+        const percent = Math.max(0, Math.min(100, value / maxValue * 100));
+        document.getElementById(id).style.width = percent + "%";
+    }
+
+    function updateDashboard(data) {
+        const eye = getNumber(data, ["ear", "EAR", "eye_ratio"]);
+        const head = getNumber(data, ["head_ratio", "head", "head_down_ratio"]);
+        const mouth = getNumber(data, ["mouth_ratio", "mar", "yawn_ratio"]);
+        const alerts = getNumber(data, ["alert_count", "alerts", "total_alerts"]);
+
+        document.getElementById("eyeValue").textContent = eye.toFixed(3);
+        document.getElementById("headValue").textContent = head.toFixed(3);
+        document.getElementById("yawnValue").textContent = mouth.toFixed(3);
+        document.getElementById("alertValue").textContent = alerts;
+
+        const eyePercent = Math.min(100, Math.max(0, eye / 0.4 * 100));
+        const headPercent = Math.min(100, Math.max(0, head / 1 * 100));
+        const yawnPercent = Math.min(100, Math.max(0, mouth / 1 * 100));
+
+        document.getElementById("eyePercent").textContent = eyePercent.toFixed(0) + "%";
+        document.getElementById("headPercent").textContent = headPercent.toFixed(0) + "%";
+        document.getElementById("yawnPercent").textContent = yawnPercent.toFixed(0) + "%";
+
+        setBar("eyeBar", eye, 0.4);
+        setBar("headBar", head, 1);
+        setBar("yawnBar", mouth, 1);
+
+        const status = String(data.status || data.state || "SAFE").toUpperCase();
+        const badge = document.getElementById("statusBadge");
+
+        badge.textContent = status;
+        badge.className = "status-badge";
+
+        if (status.includes("WARNING")) {
+            badge.classList.add("warning");
+        } else if (status.includes("CRITICAL")) {
+            badge.classList.add("critical");
+        } else if (status.includes("EMERGENCY")) {
+            badge.classList.add("emergency");
+        }
+
+        const alertText = data.last_alert || data.alert || "No alerts detected";
+        document.getElementById("lastAlert").textContent = alertText;
+
+        const camera = data.camera_status || data.camera || data.face_status;
+        document.getElementById("cameraText").textContent =
+            camera || "Monitoring data received";
+
+        document.getElementById("updatedAt").textContent =
+            data.updated_at || new Date().toLocaleTimeString();
+
+        document.getElementById("connectionDot").classList.add("online");
+        document.getElementById("connectionText").textContent = "Connected";
+    }
+
+    async function fetchStatus() {
+        try {
+            const response = await fetch("/api/status");
+
+            if (!response.ok) {
+                throw new Error("Status API error");
+            }
+
+            const data = await response.json();
+            updateDashboard(data);
+
+        } catch (error) {
+            document.getElementById("connectionDot").classList.remove("online");
+            document.getElementById("connectionText").textContent = "Disconnected";
+            document.getElementById("cameraText").textContent =
+                "Waiting for monitoring server...";
+        }
+    }
+
+    async function startMonitoring() {
+        try {
+            const response = await fetch("/api/start", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                alert("Unable to start monitoring. Check app.py.");
+                return;
+            }
+
+            alert("Monitoring start request sent!");
+
+        } catch (error) {
+            alert("Server connection failed. Check the Flask terminal.");
+        }
+    }
+
+    async function stopMonitoring() {
+        try {
+            const response = await fetch("/api/stop", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                alert("Unable to stop monitoring. Check app.py.");
+                return;
+            }
+
+            alert("Monitoring stop request sent!");
+
+        } catch (error) {
+            alert("Server connection failed. Check the Flask terminal.");
+        }
+    }
+
+    fetchStatus();
+    setInterval(fetchStatus, 1000);
+</script>
+
+</body>
+</html>
